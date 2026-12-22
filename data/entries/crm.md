@@ -1,9 +1,9 @@
 ---
 name: Vibase
-repo: benocodes/crm
+repo: vibase-ai/crm
 category: business-and-operations
 license: MIT
 bindings: [Workflows, D1, R2, Cron]
 deploy: true
-summary: Alternative to HubSpot/Salesforce. Headless, agentic CRM. Manage contacts, deals and conversations through your agent.
+summary: HubSpot and Salesforce alternative: a headless CRM for contacts, deals and conversations that you run through your AI agent.
 ---
