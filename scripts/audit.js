@@ -187,7 +187,7 @@ async function auditEntry(entry) {
     if (repo in DEPLOY_EXCEPTIONS) {
       result.notes.push(`deploy exception: ${DEPLOY_EXCEPTIONS[repo]}`);
     } else {
-      result.problems.push("no deploy config found (wrangler or alchemy)");
+      result.problems.push("no deploy config found (wrangler, cf, or alchemy)");
     }
   } else {
     const missing = (declaredBindings ?? []).filter((b) => !found.has(b));

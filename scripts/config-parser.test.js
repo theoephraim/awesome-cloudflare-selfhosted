@@ -194,6 +194,43 @@ test("deployConfigs: finds both wrangler and alchemy", () => {
   assert.deepEqual(deployConfigs(paths), ["alchemy.run.ts", "web/wrangler.jsonc"]);
 });
 
+// Cloudflare's `cf` CLI uses `cloudflare.config.ts` with `cf/config` builders.
+test("cf/config: bindings come from bindings.*, exports.*, triggers.* and defineContainer", () => {
+  const cfg = `
+import { bindings, defineConfig, defineContainer, exports, triggers } from "cf/config";
+// Commented examples should not count: bindings.kv({ name: "IGNORED" })
+const box = defineContainer({ name: "box" });
+export default defineConfig({
+  worker: {
+    name: "cloudmail",
+    env: {
+      DB: bindings.d1({ name: "cloudmail" }),
+      BUCKET: bindings.r2({ name: "cloudmail" }),
+      EMAIL: bindings.sendEmail({}),
+    },
+    exports: {
+      Watchers: exports.durableObject({ storage: "sqlite" }),
+    },
+    triggers: [triggers.scheduled({ schedule: "0 * * * *" })],
+  },
+  containers: [box],
+});
+`;
+  assert.deepEqual(bindingsInFile(cfg, "worker/cloudflare.config.ts"), [
+    "D1",
+    "R2",
+    "Durable Objects",
+    "Email",
+    "Containers",
+    "Cron",
+  ]);
+});
+
+test("deployConfigs: finds cloudflare.config.ts alongside wrangler and alchemy", () => {
+  const paths = ["src/index.ts", "worker/cloudflare.config.ts", "README.md"];
+  assert.deepEqual(deployConfigs(paths), ["worker/cloudflare.config.ts"]);
+});
+
 test("deployConfigs: prefers a real deploy over fixtures and templates", () => {
   const paths = ["fixtures/demo/wrangler.toml", "wrangler.toml", "old/wrangler.jsonc"];
   assert.deepEqual(deployConfigs(paths), ["wrangler.toml"]);

@@ -19,7 +19,8 @@ An entry must meet **all** of these.
    alternative" qualifies. "A router for Workers" does not, however good it is.
 2. **It deploys into the submitter's own Cloudflare account,** and the repository proves it with
    a deploy configuration — a `wrangler.toml`/`.json`/`.jsonc` (a committed `.example` or
-   `.template` variant counts), or an [Alchemy](https://alchemy.run) `alchemy.run.ts`. A project
+   `.template` variant counts), a `cf` CLI `cloudflare.config.ts`, or an
+   [Alchemy](https://alchemy.run) `alchemy.run.ts`. A project
    whose own installer or CLI generates the config instead can be added to `DEPLOY_EXCEPTIONS` in
    the audit script, with a pointer to the code that generates it.
 3. **Cloudflare is where it runs, not something it talks to.** A Node or Docker app that uses
