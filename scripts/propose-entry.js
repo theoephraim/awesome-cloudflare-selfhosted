@@ -101,8 +101,9 @@ async function main() {
   if (!info.configs.length && !info.deployException) {
     reasons.push(
       "No Cloudflare deploy configuration found — no `wrangler.toml`/`.json`/`.jsonc` " +
-        "(a committed `.example` counts) and no `alchemy.run.ts`. If this project deploys " +
-        "to Cloudflare some other way, say how and it can be added as a documented exception.",
+        "(a committed `.example` counts), no `cloudflare.config.ts`, and no `alchemy.run.ts`. " +
+        "If this project deploys to Cloudflare some other way, say how and it can be added as " +
+        "a documented exception.",
     );
   }
 

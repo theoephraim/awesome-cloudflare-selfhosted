@@ -62,6 +62,32 @@ export const ALCHEMY_BINDINGS = [
 
 export const ALCHEMY_RE = /(^|\/)alchemy\.run\.(ts|js|mjs)$/;
 
+/**
+ * Cloudflare's `cf` CLI (https://github.com/cloudflare/cf) declares Workers
+ * infrastructure in `cloudflare.config.ts` via `cf/config` builders
+ * (`bindings.*`, `exports.*`, `triggers.*`, `defineContainer`).
+ */
+export const CF_BINDINGS = [
+  ["D1", /\bbindings\.d1\s*\(/],
+  ["R2", /\bbindings\.r2\s*\(/],
+  ["KV", /\bbindings\.kv\s*\(/],
+  ["Durable Objects", /\b(?:bindings|exports)\.durableObject\s*\(/],
+  ["Queues", /\b(?:bindings|triggers)\.queue\s*\(/],
+  ["Workers AI", /\bbindings\.ai\s*\(/],
+  ["Vectorize", /\bbindings\.vectorize\s*\(/],
+  ["Workflows", /\b(?:bindings|exports)\.workflow\s*\(/],
+  ["Email", /\bbindings\.sendEmail\s*\(|\btriggers\.email\s*\(/],
+  ["Analytics Engine", /\bbindings\.analyticsEngineDataset\s*\(/],
+  ["Browser Rendering", /\bbindings\.browser\s*\(/],
+  ["Hyperdrive", /\bbindings\.hyperdrive\s*\(/],
+  ["Images", /\bbindings\.images\s*\(/],
+  ["Pipelines", /\bbindings\.pipeline\s*\(/],
+  ["Containers", /\bdefineContainer\s*\(/],
+  ["Cron", /\btriggers\.scheduled\s*\(/],
+];
+
+export const CF_CONFIG_RE = /(^|\/)cloudflare(?:\.[\w-]+)?\.config\.(ts|mts|js|mjs)$/;
+
 export const WRANGLER_RE = new RegExp(
   [
     String.raw`(^|/)wrangler\.(toml|json|jsonc)(\.example|\.ci|\.template)?$`,
@@ -209,6 +235,14 @@ export function bindingsInFile(text, filePath) {
     for (const [name, pattern] of ALCHEMY_BINDINGS) {
       if (pattern.test(text)) found.add(name);
     }
+  } else if (CF_CONFIG_RE.test(filePath)) {
+    // Strip JS/TS comments so doc examples do not register as live bindings.
+    const code = splitComments(text, true)
+      .map(([c]) => c)
+      .join("\n");
+    for (const [name, pattern] of CF_BINDINGS) {
+      if (pattern.test(code)) found.add(name);
+    }
   } else {
     const blob = usableConfig(text, filePath);
     for (const [name, pattern] of BINDINGS) {
@@ -220,7 +254,9 @@ export function bindingsInFile(text, filePath) {
 
 /** Deploy configurations in a repo, whichever tool declares them. */
 export function deployConfigs(paths) {
-  const found = paths.filter((p) => WRANGLER_RE.test(p) || ALCHEMY_RE.test(p));
+  const found = paths.filter(
+    (p) => WRANGLER_RE.test(p) || ALCHEMY_RE.test(p) || CF_CONFIG_RE.test(p),
+  );
   const live = found.filter((p) => !NON_DEPLOY_PATH.test(p));
   // Prefer configs outside those directories. But some projects ship their real
   // deploy as exactly that -- kukuroo's only config is
